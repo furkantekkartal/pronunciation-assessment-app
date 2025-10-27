@@ -214,16 +214,58 @@
   margin-bottom: 15px;
 }
 
-.transcribed-text {
-  background: #f8f9fa;
-  border: 2px solid #e0e0e0;
+.transcribed-text-styled {
+  background: #2d2d2d;
+  border: 2px solid #444;
   border-radius: 10px;
   padding: 20px;
-  font-size: 1.2em;
-  line-height: 1.8;
-  color: #333;
+  font-size: 1.1em;
+  line-height: 2.5;
+  color: #fff;
   margin-bottom: 30px;
   min-height: 100px;
+}
+
+.word-box {
+  display: inline-block;
+  padding: 6px 10px;
+  margin: 3px;
+  border-radius: 4px;
+  background: #555;
+  color: white;
+  font-weight: 500;
+  transition: all 0.3s;
+  cursor: default;
+  border: 2px solid transparent;
+}
+
+.word-box.word-good {
+  background: #555;
+  border-color: #555;
+}
+
+.word-box.word-warning {
+  background: #ffc107;
+  color: #000;
+  border-color: #ff9800;
+}
+
+.word-box.word-error {
+  background: #ffc107;
+  color: #000;
+  border-color: #ff5722;
+}
+
+.word-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.word-break {
+  display: inline-block;
+  margin: 0 8px;
+  font-size: 0.8em;
+  opacity: 0.6;
 }
 
 /* Scores Section */

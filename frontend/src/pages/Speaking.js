@@ -148,8 +148,22 @@ function Speaking() {
         {results && (
           <div className="results-area">
             <h3>What You Said:</h3>
-            <div className="transcribed-text">
-              {results.transcribedText}
+            <div className="transcribed-text-styled">
+              {results.words && results.words.map((wordObj, index) => (
+                <React.Fragment key={index}>
+                  {index > 0 && index % 8 === 0 && <span className="word-break">📄</span>}
+                  <span 
+                    className={`word-box ${
+                      wordObj.accuracyScore >= 80 ? 'word-good' : 
+                      wordObj.accuracyScore >= 60 ? 'word-warning' : 
+                      'word-error'
+                    }`}
+                    title={`Score: ${Math.round(wordObj.accuracyScore)}`}
+                  >
+                    {wordObj.word}
+                  </span>
+                </React.Fragment>
+              ))}
             </div>
 
             {/* Pronunciation Scores */}
