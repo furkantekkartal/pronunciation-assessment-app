@@ -14,6 +14,7 @@ function App() {
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
   const [audioBlob, setAudioBlob] = useState(null);
+  const [recordedAudioUrl, setRecordedAudioUrl] = useState(null);
 
   const audioRecorderRef = useRef(null);
 
@@ -46,6 +47,9 @@ function App() {
     if (audioRecorderRef.current && isRecording) {
       const wavBlob = audioRecorderRef.current.stop();
       setAudioBlob(wavBlob);
+      // Create URL for audio playback
+      const audioUrl = URL.createObjectURL(wavBlob);
+      setRecordedAudioUrl(audioUrl);
       setIsRecording(false);
       audioRecorderRef.current = null;
     }
@@ -86,6 +90,7 @@ function App() {
   const resetAssessment = () => {
     setResults(null);
     setAudioBlob(null);
+    setRecordedAudioUrl(null);
     setError(null);
   };
 
@@ -168,6 +173,7 @@ function App() {
           ) : (
             <ResultsSection
               results={results}
+              audioUrl={recordedAudioUrl}
               onReset={resetAssessment}
             />
           )}
