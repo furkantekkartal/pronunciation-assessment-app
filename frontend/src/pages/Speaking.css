@@ -21,6 +21,72 @@
   margin: 0;
 }
 
+/* PTE Prompt Box */
+.pte-prompt-box {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 30px;
+  border-radius: 15px;
+  margin: 20px auto 30px;
+  max-width: 800px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.pte-prompt-box h3 {
+  margin: 0 0 15px 0;
+  font-size: 1.5em;
+  font-weight: 600;
+}
+
+.pte-prompt-box p {
+  margin: 0;
+  font-size: 1.1em;
+  line-height: 1.6;
+  opacity: 0.95;
+}
+
+.prep-timer {
+  margin-top: 20px;
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  text-align: center;
+  font-size: 1.2em;
+}
+
+.prep-timer strong {
+  font-size: 1.5em;
+  color: #ffd700;
+}
+
+/* Preparation Phase */
+.prep-message {
+  text-align: center;
+  padding: 40px;
+  animation: prep-pulse 2s ease-in-out infinite;
+}
+
+.prep-icon {
+  font-size: 5em;
+  margin-bottom: 20px;
+}
+
+.prep-timer-large {
+  font-size: 4em;
+  font-weight: bold;
+  color: #667eea;
+  margin-top: 20px;
+}
+
+@keyframes prep-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
 .speaking-content {
   background: white;
   border-radius: 15px;

@@ -1,6 +1,6 @@
-# 🎤 AI Learning Tools
+# 🎤 PTE Academic Practice App
 
-Check your English pronunciation with AI + Extract text from images.
+Practice for PTE Academic Speaking test with AI-powered assessment + OCR tool.
 
 ## Quick Setup
 

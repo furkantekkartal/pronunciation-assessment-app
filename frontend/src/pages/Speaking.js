@@ -1,6 +1,7 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import './Speaking.css';
 import { AudioRecorder } from '../utils/audioRecorder';
+import { describeImagePrompts } from '../data/ptePrompts';
 import axios from 'axios';
 
 function Speaking() {
@@ -10,8 +11,28 @@ function Speaking() {
   const [audioUrl, setAudioUrl] = useState(null);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
+  const [currentPrompt, setCurrentPrompt] = useState(null);
+  const [preparationTime, setPreparationTime] = useState(25);
+  const [isPrep, setIsPrep] = useState(false);
 
   const audioRecorderRef = useRef(null);
+
+  useEffect(() => {
+    // Load random prompt on mount
+    const randomPrompt = describeImagePrompts[Math.floor(Math.random() * describeImagePrompts.length)];
+    setCurrentPrompt(randomPrompt);
+  }, []);
+
+  useEffect(() => {
+    let timer;
+    if (isPrep && preparationTime > 0) {
+      timer = setTimeout(() => setPreparationTime(preparationTime - 1), 1000);
+    } else if (isPrep && preparationTime === 0) {
+      setIsPrep(false);
+      startRecording();
+    }
+    return () => clearTimeout(timer);
+  }, [isPrep, preparationTime]);
 
   const startRecording = async () => {
     try {
@@ -77,22 +98,51 @@ function Speaking() {
     setAudioBlob(null);
     setAudioUrl(null);
     setError(null);
+    // Load new prompt
+    const randomPrompt = describeImagePrompts[Math.floor(Math.random() * describeImagePrompts.length)];
+    setCurrentPrompt(randomPrompt);
+  };
+
+  const startPreparation = () => {
+    setPreparationTime(25);
+    setIsPrep(true);
   };
 
   return (
     <div className="speaking-container">
       <div className="speaking-header">
-        <h2>🗣️ Free Speaking Practice</h2>
-        <p>Speak freely and get AI feedback on your fluency and pronunciation</p>
+        <h2>🗣️ Describe Image (PTE Speaking)</h2>
+        <p>Practice PTE Academic speaking with AI assessment</p>
       </div>
+
+      {/* PTE Prompt */}
+      {currentPrompt && !results && (
+        <div className="pte-prompt-box">
+          <h3>{currentPrompt.topic}</h3>
+          <p>{currentPrompt.description}</p>
+          {isPrep && (
+            <div className="prep-timer">
+              Preparation time: <strong>{preparationTime}s</strong>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="speaking-content">
         <div className="recording-area">
-          {!isRecording && !audioBlob && (
-            <button className="speak-button" onClick={startRecording}>
-              <span className="mic-icon">🎤</span>
-              Start Speaking
+          {!isRecording && !audioBlob && !isPrep && (
+            <button className="speak-button" onClick={startPreparation}>
+              <span className="mic-icon">📝</span>
+              Begin (25s prep)
             </button>
+          )}
+
+          {isPrep && (
+            <div className="prep-message">
+              <div className="prep-icon">⏳</div>
+              <p>Prepare your response...</p>
+              <div className="prep-timer-large">{preparationTime}s</div>
+            </div>
           )}
 
           {isRecording && (
@@ -166,51 +216,52 @@ function Speaking() {
               ))}
             </div>
 
-            {/* Pronunciation Scores */}
-            <div className="scores-section">
-              <div className="score-card-large">
-                <h4>Pronunciation Score</h4>
-                <div className="score-circle">
-                  <div className="score-number">{results.pronunciationScore}</div>
-                </div>
-              </div>
+            {/* PTE Overall Score */}
+            <div className="pte-overall-score">
+              <div className="pte-score-label">PTE Speaking Score</div>
+              <div className="pte-score-value">{results.pteScore || 0}</div>
+              <div className="pte-score-range">out of 90</div>
+            </div>
 
+            {/* Pronunciation Scores - PTE Style */}
+            <div className="scores-section">
+              <h4>Enabling Skills (0-90)</h4>
               <div className="score-breakdown">
                 <div className="score-item">
                   <div className="score-label">
-                    <span>Accuracy</span>
-                    <span className="score-value">{results.accuracyScore} / 100</span>
+                    <span>📝 Content</span>
+                    <span className="score-value">{results.contentScore || 0} / 90</span>
                   </div>
                   <div className="score-bar">
                     <div 
                       className="score-bar-fill"
-                      style={{ width: `${results.accuracyScore}%`, backgroundColor: '#4a90e2' }}
+                      style={{ width: `${(results.contentScore || 0) * 100 / 90}%`, backgroundColor: '#4a90e2' }}
                     ></div>
                   </div>
                 </div>
 
                 <div className="score-item">
                   <div className="score-label">
-                    <span>Fluency</span>
-                    <span className="score-value">{results.fluencyScore} / 100</span>
+                    <span>🗣️ Pronunciation</span>
+                    <span className="score-value">{results.pronunciationScore} / 90</span>
                   </div>
                   <div className="score-bar">
                     <div 
                       className="score-bar-fill"
-                      style={{ width: `${results.fluencyScore}%`, backgroundColor: '#4a90e2' }}
+                      style={{ width: `${results.pronunciationScore * 100 / 90}%`, backgroundColor: '#4a90e2' }}
                     ></div>
                   </div>
                 </div>
 
                 <div className="score-item">
                   <div className="score-label">
-                    <span>Prosody</span>
-                    <span className="score-value">{results.prosodyScore} / 100</span>
+                    <span>⚡ Oral Fluency</span>
+                    <span className="score-value">{results.fluencyScore} / 90</span>
                   </div>
                   <div className="score-bar">
                     <div 
                       className="score-bar-fill"
-                      style={{ width: `${results.prosodyScore}%`, backgroundColor: '#4a90e2' }}
+                      style={{ width: `${results.fluencyScore * 100 / 90}%`, backgroundColor: '#4a90e2' }}
                     ></div>
                   </div>
                 </div>

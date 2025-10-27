@@ -182,19 +182,48 @@ app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
     const wordCount = transcribedText.split(' ').filter(w => w.length > 0).length;
     const duration = Math.round(totalDuration);
     
-    // Calculate average scores
+    // Calculate average scores (0-100 scale from Azure)
     const accuracyScore = recognitionCount > 0 ? Math.round(totalAccuracy / recognitionCount) : 0;
     const fluencyScore = recognitionCount > 0 ? Math.round(totalFluency / recognitionCount) : 0;
     const prosodyScore = recognitionCount > 0 ? Math.round(totalProsody / recognitionCount) : 0;
-    const pronunciationScore = Math.round((accuracyScore + fluencyScore + prosodyScore) / 3);
+    
+    // Convert to PTE 0-90 scale
+    const pronunciationScore90 = Math.round(accuracyScore * 0.9);
+    const fluencyScore90 = Math.round(fluencyScore * 0.9);
+    
+    // Calculate content score based on word count and complexity
+    // PTE content scoring: word count, relevance, vocabulary
+    let contentScore = 0;
+    if (wordCount >= 35) {
+      contentScore = 90; // Full points for good length
+    } else if (wordCount >= 25) {
+      contentScore = 70;
+    } else if (wordCount >= 15) {
+      contentScore = 50;
+    } else if (wordCount >= 10) {
+      contentScore = 30;
+    } else {
+      contentScore = 10;
+    }
+    
+    // Adjust content score based on fluency (fewer breaks = better content delivery)
+    const fluencyPenalty = errorCounts.unexpectedBreaks * 2;
+    contentScore = Math.max(0, contentScore - fluencyPenalty);
+    
+    // Calculate overall PTE score (average of 3 enabling skills)
+    const pteScore = Math.round((contentScore + pronunciationScore90 + fluencyScore90) / 3);
 
     const response = {
       transcribedText: transcribedText,
       wordCount: wordCount,
       duration: duration,
-      pronunciationScore: pronunciationScore,
+      // PTE scores (0-90 scale)
+      pteScore: pteScore,
+      contentScore: contentScore,
+      pronunciationScore: pronunciationScore90,
+      fluencyScore: fluencyScore90,
+      // Original Azure scores (0-100 scale) for reference
       accuracyScore: accuracyScore,
-      fluencyScore: fluencyScore,
       prosodyScore: prosodyScore,
       words: allWords,
       errors: errorCounts
@@ -286,15 +315,37 @@ app.post('/api/assess-pronunciation', upload.single('audio'), async (req, res) =
         sdk.PropertyId.SpeechServiceResponse_JsonResult
       ));
 
+      // Convert to PTE 0-90 scale
+      const overallScore = Math.round(pronunciationResult.pronunciationScore || 0);
+      const accuracyScore = Math.round(pronunciationResult.accuracyScore || 0);
+      const fluencyScore = Math.round(pronunciationResult.fluencyScore || 0);
+      const completenessScore = Math.round(pronunciationResult.completenessScore || 0);
+      const prosodyScore = Math.round(pronunciationResult.prosodyScore || 0);
+      
+      // PTE Read Aloud scoring: Content + Pronunciation + Oral Fluency
+      const pronunciationScore90 = Math.round(accuracyScore * 0.9);
+      const fluencyScore90 = Math.round(fluencyScore * 0.9);
+      
+      // Content score based on completeness (how much of the text was read)
+      const contentScore = Math.round(completenessScore * 0.9);
+      
+      // Overall PTE score (average of 3 enabling skills)
+      const pteScore = Math.round((contentScore + pronunciationScore90 + fluencyScore90) / 3);
+
       // Format the response
       const response = {
         recognizedText: result.text,
         referenceText: referenceText,
-        pronunciationScore: pronunciationResult.pronunciationScore,
-        accuracyScore: pronunciationResult.accuracyScore,
-        fluencyScore: pronunciationResult.fluencyScore,
-        completenessScore: pronunciationResult.completenessScore,
-        prosodyScore: pronunciationResult.prosodyScore || null,
+        // PTE scores (0-90 scale)
+        pteScore: pteScore,
+        contentScore: contentScore,
+        pronunciationScore: pronunciationScore90,
+        fluencyScore: fluencyScore90,
+        // Original Azure scores (0-100 scale) for reference
+        overallScore: overallScore,
+        accuracyScore: accuracyScore,
+        completenessScore: completenessScore,
+        prosodyScore: prosodyScore,
         words: detailedResult.NBest[0].Words.map(word => ({
           word: word.Word,
           accuracyScore: word.PronunciationAssessment.AccuracyScore,

@@ -1,9 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import './App.css';
 import RecordingSection from './components/RecordingSection';
 import ResultsSection from './components/ResultsSection';
 import OCR from './pages/OCR';
 import Speaking from './pages/Speaking';
+import { readAloudPrompts } from './data/ptePrompts';
 import axios from 'axios';
 import { AudioRecorder } from './utils/audioRecorder';
 
@@ -18,6 +19,14 @@ function App() {
   const [recordedAudioUrl, setRecordedAudioUrl] = useState(null);
 
   const audioRecorderRef = useRef(null);
+
+  // Load random PTE prompt for Read Aloud
+  useEffect(() => {
+    if (currentPage === 'pronunciation' && !referenceText) {
+      const randomPrompt = readAloudPrompts[Math.floor(Math.random() * readAloudPrompts.length)];
+      setReferenceText(randomPrompt);
+    }
+  }, [currentPage, referenceText]);
 
 
   const startRecording = async () => {
@@ -86,26 +95,38 @@ function App() {
     setAudioBlob(null);
     setRecordedAudioUrl(null);
     setError(null);
+    // Load new PTE prompt
+    const randomPrompt = readAloudPrompts[Math.floor(Math.random() * readAloudPrompts.length)];
+    setReferenceText(randomPrompt);
+  };
+
+  const loadNewPrompt = () => {
+    const randomPrompt = readAloudPrompts[Math.floor(Math.random() * readAloudPrompts.length)];
+    setReferenceText(randomPrompt);
+    setResults(null);
+    setAudioBlob(null);
+    setRecordedAudioUrl(null);
+    setError(null);
   };
 
   return (
     <div className="App">
       <div className="container">
         <header className="header">
-          <h1>🎤 AI Learning Tools</h1>
-          <p>Pronunciation, Speaking & Image to text</p>
+          <h1>🎤 PTE Academic Practice</h1>
+          <p>Speaking practice with PTE-style scoring</p>
           <div className="nav-tabs">
             <button
               className={`nav-tab ${currentPage === 'pronunciation' ? 'active' : ''}`}
               onClick={() => setCurrentPage('pronunciation')}
             >
-              📖 Reading
+              📖 Read Aloud
             </button>
             <button
               className={`nav-tab ${currentPage === 'speaking' ? 'active' : ''}`}
               onClick={() => setCurrentPage('speaking')}
             >
-              🗣️ Speaking
+              🗣️ Describe Image
             </button>
             <button
               className={`nav-tab ${currentPage === 'ocr' ? 'active' : ''}`}
@@ -123,16 +144,23 @@ function App() {
             <Speaking />
           ) : (
             <>
+              <div className="pte-read-aloud-header">
+                <h3>📖 Read Aloud (PTE Speaking)</h3>
+                <button onClick={loadNewPrompt} className="new-prompt-btn">
+                  🔄 New Prompt
+                </button>
+              </div>
               <div className="input-section">
                 <label htmlFor="referenceText">
-                  <strong>Enter text to practice:</strong>
+                  <strong>Read this text aloud (40 seconds):</strong>
                 </label>
                 <textarea
                   id="referenceText"
                   value={referenceText}
                   onChange={(e) => setReferenceText(e.target.value)}
-                  placeholder="Type the text you want to practice..."
-                  rows="3"
+                  placeholder="PTE Read Aloud prompt..."
+                  rows="4"
+                  className="pte-text-box"
                   disabled={isRecording || isProcessing}
                 />
               </div>
