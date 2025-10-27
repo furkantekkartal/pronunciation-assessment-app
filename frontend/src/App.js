@@ -126,7 +126,7 @@ function App() {
               className={`nav-tab ${currentPage === 'speaking' ? 'active' : ''}`}
               onClick={() => setCurrentPage('speaking')}
             >
-              🗣️ Describe Image
+              🗣️ Free Speaking
             </button>
             <button
               className={`nav-tab ${currentPage === 'ocr' ? 'active' : ''}`}

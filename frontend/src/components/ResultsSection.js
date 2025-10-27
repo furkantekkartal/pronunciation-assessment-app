@@ -82,6 +82,14 @@ function ResultsSection({ results, audioUrl, onReset }) {
                 <span className="legend-color wrong"></span> wrong
               </span>
             </div>
+            {/* Audio Player */}
+            {audioUrl && (
+              <div className="audio-player-container">
+                <audio controls src={audioUrl}>
+                  Your browser does not support the audio element.
+                </audio>
+              </div>
+            )}
           </div>
         </div>
 
@@ -96,7 +104,8 @@ function ResultsSection({ results, audioUrl, onReset }) {
 
           <div className="ai-score-card">
             <div className="score-header">
-              <span>Enabling Skills (0-90)</span>
+              <span>Enabling Skills</span>
+              <span className="score-value">{results.pteScore || 0} / 90</span>
             </div>
 
             <div className="score-metrics">

@@ -1,7 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import './Speaking.css';
 import { AudioRecorder } from '../utils/audioRecorder';
-import { describeImagePrompts } from '../data/ptePrompts';
 import axios from 'axios';
 
 function Speaking() {
@@ -11,28 +10,8 @@ function Speaking() {
   const [audioUrl, setAudioUrl] = useState(null);
   const [results, setResults] = useState(null);
   const [error, setError] = useState(null);
-  const [currentPrompt, setCurrentPrompt] = useState(null);
-  const [preparationTime, setPreparationTime] = useState(25);
-  const [isPrep, setIsPrep] = useState(false);
 
   const audioRecorderRef = useRef(null);
-
-  useEffect(() => {
-    // Load random prompt on mount
-    const randomPrompt = describeImagePrompts[Math.floor(Math.random() * describeImagePrompts.length)];
-    setCurrentPrompt(randomPrompt);
-  }, []);
-
-  useEffect(() => {
-    let timer;
-    if (isPrep && preparationTime > 0) {
-      timer = setTimeout(() => setPreparationTime(preparationTime - 1), 1000);
-    } else if (isPrep && preparationTime === 0) {
-      setIsPrep(false);
-      startRecording();
-    }
-    return () => clearTimeout(timer);
-  }, [isPrep, preparationTime]);
 
   const startRecording = async () => {
     try {
@@ -98,51 +77,22 @@ function Speaking() {
     setAudioBlob(null);
     setAudioUrl(null);
     setError(null);
-    // Load new prompt
-    const randomPrompt = describeImagePrompts[Math.floor(Math.random() * describeImagePrompts.length)];
-    setCurrentPrompt(randomPrompt);
-  };
-
-  const startPreparation = () => {
-    setPreparationTime(25);
-    setIsPrep(true);
   };
 
   return (
     <div className="speaking-container">
       <div className="speaking-header">
-        <h2>🗣️ Describe Image (PTE Speaking)</h2>
-        <p>Practice PTE Academic speaking with AI assessment</p>
+        <h2>🗣️ Free Speaking Practice</h2>
+        <p>Speak freely and get AI feedback on your fluency and pronunciation</p>
       </div>
-
-      {/* PTE Prompt */}
-      {currentPrompt && !results && (
-        <div className="pte-prompt-box">
-          <h3>{currentPrompt.topic}</h3>
-          <p>{currentPrompt.description}</p>
-          {isPrep && (
-            <div className="prep-timer">
-              Preparation time: <strong>{preparationTime}s</strong>
-            </div>
-          )}
-        </div>
-      )}
 
       <div className="speaking-content">
         <div className="recording-area">
-          {!isRecording && !audioBlob && !isPrep && (
-            <button className="speak-button" onClick={startPreparation}>
-              <span className="mic-icon">📝</span>
-              Begin (25s prep)
+          {!isRecording && !audioBlob && (
+            <button className="speak-button" onClick={startRecording}>
+              <span className="mic-icon">🎤</span>
+              Start Speaking
             </button>
-          )}
-
-          {isPrep && (
-            <div className="prep-message">
-              <div className="prep-icon">⏳</div>
-              <p>Prepare your response...</p>
-              <div className="prep-timer-large">{preparationTime}s</div>
-            </div>
           )}
 
           {isRecording && (
