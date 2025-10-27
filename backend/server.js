@@ -1,0 +1,156 @@
+const express = require('express');
+const cors = require('cors');
+const dotenv = require('dotenv');
+const multer = require('multer');
+const sdk = require('microsoft-cognitiveservices-speech-sdk');
+const fs = require('fs');
+const path = require('path');
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Configure multer for file uploads
+const upload = multer({
+  dest: 'uploads/',
+  limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
+});
+
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', message: 'Pronunciation Assessment API is running' });
+});
+
+// Pronunciation assessment endpoint
+app.post('/api/assess-pronunciation', upload.single('audio'), async (req, res) => {
+  let audioFilePath = null;
+
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No audio file provided' });
+    }
+
+    audioFilePath = req.file.path;
+    const referenceText = req.body.referenceText || '';
+
+    if (!referenceText) {
+      return res.status(400).json({ error: 'Reference text is required' });
+    }
+
+    // Azure Speech Service configuration
+    const speechConfig = sdk.SpeechConfig.fromSubscription(
+      process.env.AZURE_SPEECH_KEY,
+      process.env.AZURE_SPEECH_REGION
+    );
+
+    // Set recognition language
+    speechConfig.speechRecognitionLanguage = 'en-US';
+
+    // Configure pronunciation assessment
+    const pronunciationAssessmentConfig = new sdk.PronunciationAssessmentConfig(
+      referenceText,
+      sdk.PronunciationAssessmentGradingSystem.HundredMark,
+      sdk.PronunciationAssessmentGranularity.Phoneme,
+      true // Enable miscue calculation
+    );
+
+    pronunciationAssessmentConfig.enableProsodyAssessment = true;
+
+    // Read audio file as buffer
+    const audioBuffer = fs.readFileSync(audioFilePath);
+    
+    // Create audio config from WAV file
+    // The frontend now sends proper WAV format (16kHz, 16-bit, mono PCM)
+    const audioConfig = sdk.AudioConfig.fromWavFileInput(audioBuffer);
+
+    // Create speech recognizer
+    const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
+
+    // Apply pronunciation assessment config
+    pronunciationAssessmentConfig.applyTo(recognizer);
+
+    // Perform recognition
+    const result = await new Promise((resolve, reject) => {
+      recognizer.recognizeOnceAsync(
+        (result) => {
+          recognizer.close();
+          resolve(result);
+        },
+        (error) => {
+          recognizer.close();
+          reject(error);
+        }
+      );
+    });
+
+    // Check if recognition was successful
+    if (result.reason === sdk.ResultReason.RecognizedSpeech) {
+      const pronunciationResult = sdk.PronunciationAssessmentResult.fromResult(result);
+
+      // Parse detailed results
+      const detailedResult = JSON.parse(result.properties.getProperty(
+        sdk.PropertyId.SpeechServiceResponse_JsonResult
+      ));
+
+      // Format the response
+      const response = {
+        recognizedText: result.text,
+        referenceText: referenceText,
+        pronunciationScore: pronunciationResult.pronunciationScore,
+        accuracyScore: pronunciationResult.accuracyScore,
+        fluencyScore: pronunciationResult.fluencyScore,
+        completenessScore: pronunciationResult.completenessScore,
+        prosodyScore: pronunciationResult.prosodyScore || null,
+        words: detailedResult.NBest[0].Words.map(word => ({
+          word: word.Word,
+          accuracyScore: word.PronunciationAssessment.AccuracyScore,
+          errorType: word.PronunciationAssessment.ErrorType,
+          phonemes: word.Phonemes || []
+        })),
+        detailedResult: detailedResult
+      };
+
+      res.json(response);
+    } else if (result.reason === sdk.ResultReason.NoMatch) {
+      res.status(400).json({
+        error: 'No speech could be recognized',
+        details: result.errorDetails
+      });
+    } else {
+      res.status(500).json({
+        error: 'Speech recognition failed',
+        details: result.errorDetails
+      });
+    }
+  } catch (error) {
+    console.error('Error during pronunciation assessment:', error);
+    res.status(500).json({
+      error: 'Internal server error during pronunciation assessment',
+      details: error.message
+    });
+  } finally {
+    // Clean up uploaded file
+    if (audioFilePath && fs.existsSync(audioFilePath)) {
+      fs.unlinkSync(audioFilePath);
+    }
+  }
+});
+
+// Create uploads directory if it doesn't exist
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir);
+}
+
+app.listen(PORT, () => {
+  console.log(`Server is running on http://localhost:${PORT}`);
+  console.log('Azure Speech Service configured:');
+  console.log(`- Region: ${process.env.AZURE_SPEECH_REGION || 'NOT SET'}`);
+  console.log(`- Key: ${process.env.AZURE_SPEECH_KEY ? '***' + process.env.AZURE_SPEECH_KEY.slice(-4) : 'NOT SET'}`);
+});
+
