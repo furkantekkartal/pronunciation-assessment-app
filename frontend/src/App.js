@@ -18,13 +18,6 @@ function App() {
 
   const audioRecorderRef = useRef(null);
 
-  const sampleTexts = [
-    "Hello, how are you today?",
-    "The quick brown fox jumps over the lazy dog.",
-    "I love learning new languages every day.",
-    "Practice makes perfect.",
-    "Communication is the key to success."
-  ];
 
   const startRecording = async () => {
     try {
@@ -121,9 +114,6 @@ function App() {
             <OCR />
           ) : (
             <>
-          
-          {!results ? (
-            <>
               <div className="input-section">
                 <label htmlFor="referenceText">
                   <strong>Enter text to practice:</strong>
@@ -132,26 +122,10 @@ function App() {
                   id="referenceText"
                   value={referenceText}
                   onChange={(e) => setReferenceText(e.target.value)}
-                  placeholder="Type or select a sample text below..."
-                  rows="4"
+                  placeholder="Type the text you want to practice..."
+                  rows="3"
                   disabled={isRecording || isProcessing}
                 />
-                
-                <div className="sample-texts">
-                  <p><strong>Sample texts:</strong></p>
-                  <div className="sample-buttons">
-                    {sampleTexts.map((text, index) => (
-                      <button
-                        key={index}
-                        onClick={() => setReferenceText(text)}
-                        className="sample-button"
-                        disabled={isRecording || isProcessing}
-                      >
-                        {text}
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
 
               <RecordingSection
@@ -169,14 +143,14 @@ function App() {
                   <strong>Error:</strong> {error}
                 </div>
               )}
-            </>
-          ) : (
-            <ResultsSection
-              results={results}
-              audioUrl={recordedAudioUrl}
-              onReset={resetAssessment}
-            />
-          )}
+
+              {results && (
+                <ResultsSection
+                  results={results}
+                  audioUrl={recordedAudioUrl}
+                  onReset={resetAssessment}
+                />
+              )}
             </>
           )}
         </div>

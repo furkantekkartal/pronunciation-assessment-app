@@ -100,42 +100,6 @@
   cursor: not-allowed;
 }
 
-.sample-texts {
-  margin-top: 20px;
-}
-
-.sample-texts p {
-  color: #666;
-  margin-bottom: 10px;
-}
-
-.sample-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.sample-button {
-  padding: 8px 16px;
-  background: #f0f0f0;
-  border: 2px solid #e0e0e0;
-  border-radius: 20px;
-  cursor: pointer;
-  font-size: 0.9em;
-  transition: all 0.3s;
-}
-
-.sample-button:hover:not(:disabled) {
-  background: #667eea;
-  color: white;
-  border-color: #667eea;
-  transform: translateY(-2px);
-}
-
-.sample-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
 .error-message {
   background: #fee;
