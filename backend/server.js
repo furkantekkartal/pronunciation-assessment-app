@@ -26,6 +26,101 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Pronunciation Assessment API is running' });
 });
 
+// Free speaking analysis endpoint (no reference text)
+app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
+  let audioFilePath = null;
+
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No audio file provided' });
+    }
+
+    audioFilePath = req.file.path;
+
+    // Azure Speech Service configuration
+    const speechConfig = sdk.SpeechConfig.fromSubscription(
+      process.env.AZURE_SPEECH_KEY,
+      process.env.AZURE_SPEECH_REGION
+    );
+
+    // Set recognition language
+    speechConfig.speechRecognitionLanguage = 'en-US';
+
+    // Read audio file as buffer
+    const audioBuffer = fs.readFileSync(audioFilePath);
+    
+    // Create audio config from WAV file
+    const audioConfig = sdk.AudioConfig.fromWavFileInput(audioBuffer);
+
+    // Create speech recognizer (no pronunciation assessment)
+    const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
+
+    // Perform recognition
+    const result = await new Promise((resolve, reject) => {
+      recognizer.recognizeOnceAsync(
+        (result) => {
+          recognizer.close();
+          resolve(result);
+        },
+        (error) => {
+          recognizer.close();
+          reject(error);
+        }
+      );
+    });
+
+    // Check if recognition was successful
+    if (result.reason === sdk.ResultReason.RecognizedSpeech) {
+      const transcribedText = result.text;
+      const wordCount = transcribedText.split(' ').filter(w => w.length > 0).length;
+      const duration = Math.round(result.duration / 10000000); // Convert to seconds
+      
+      // Get confidence score (0-100)
+      let confidence = 0;
+      try {
+        const detailedResult = JSON.parse(result.properties.getProperty(
+          sdk.PropertyId.SpeechServiceResponse_JsonResult
+        ));
+        if (detailedResult.NBest && detailedResult.NBest[0]) {
+          confidence = Math.round(detailedResult.NBest[0].Confidence * 100);
+        }
+      } catch (e) {
+        confidence = 85; // Default confidence if parsing fails
+      }
+
+      const response = {
+        transcribedText: transcribedText,
+        wordCount: wordCount,
+        duration: duration,
+        confidence: confidence
+      };
+
+      res.json(response);
+    } else if (result.reason === sdk.ResultReason.NoMatch) {
+      res.status(400).json({
+        error: 'No speech could be recognized',
+        details: result.errorDetails
+      });
+    } else {
+      res.status(500).json({
+        error: 'Speech recognition failed',
+        details: result.errorDetails
+      });
+    }
+  } catch (error) {
+    console.error('Error during speech analysis:', error);
+    res.status(500).json({
+      error: 'Internal server error during speech analysis',
+      details: error.message
+    });
+  } finally {
+    // Clean up uploaded file
+    if (audioFilePath && fs.existsSync(audioFilePath)) {
+      fs.unlinkSync(audioFilePath);
+    }
+  }
+});
+
 // Pronunciation assessment endpoint
 app.post('/api/assess-pronunciation', upload.single('audio'), async (req, res) => {
   let audioFilePath = null;

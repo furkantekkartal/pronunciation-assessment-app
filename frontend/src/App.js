@@ -3,6 +3,7 @@ import './App.css';
 import RecordingSection from './components/RecordingSection';
 import ResultsSection from './components/ResultsSection';
 import OCR from './pages/OCR';
+import Speaking from './pages/Speaking';
 import axios from 'axios';
 import { AudioRecorder } from './utils/audioRecorder';
 
@@ -92,19 +93,25 @@ function App() {
       <div className="container">
         <header className="header">
           <h1>🎤 AI Learning Tools</h1>
-          <p>Pronunciation assessment & Image to text</p>
+          <p>Pronunciation, Speaking & Image to text</p>
           <div className="nav-tabs">
             <button
               className={`nav-tab ${currentPage === 'pronunciation' ? 'active' : ''}`}
               onClick={() => setCurrentPage('pronunciation')}
             >
-              🎤 Pronunciation
+              📖 Reading
+            </button>
+            <button
+              className={`nav-tab ${currentPage === 'speaking' ? 'active' : ''}`}
+              onClick={() => setCurrentPage('speaking')}
+            >
+              🗣️ Speaking
             </button>
             <button
               className={`nav-tab ${currentPage === 'ocr' ? 'active' : ''}`}
               onClick={() => setCurrentPage('ocr')}
             >
-              📸 Image to Text
+              📸 OCR
             </button>
           </div>
         </header>
@@ -112,6 +119,8 @@ function App() {
         <div className="main-content">
           {currentPage === 'ocr' ? (
             <OCR />
+          ) : currentPage === 'speaking' ? (
+            <Speaking />
           ) : (
             <>
               <div className="input-section">
