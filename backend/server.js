@@ -98,7 +98,7 @@ app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
             sdk.PropertyId.SpeechServiceResponse_JsonResult
           ));
           if (detailedResult.NBest && detailedResult.NBest[0] && detailedResult.NBest[0].Words) {
-            detailedResult.NBest[0].Words.forEach(word => {
+            detailedResult.NBest[0].Words.forEach((word, wordIndex) => {
               if (word.PronunciationAssessment) {
                 const accuracyScore = word.PronunciationAssessment.AccuracyScore || 0;
                 const errorType = word.PronunciationAssessment.ErrorType || 'None';
@@ -106,7 +106,9 @@ app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
                 allWords.push({
                   word: word.Word,
                   accuracyScore: accuracyScore,
-                  errorType: errorType
+                  errorType: errorType,
+                  offset: word.Offset || 0,
+                  duration: word.Duration || 0
                 });
 
                 // Count error types
@@ -115,6 +117,11 @@ app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
                 }
               }
             });
+          }
+
+          // Detect breaks between sentences
+          if (allWords.length > 0) {
+            allWords[allWords.length - 1].hasBreakAfter = true;
           }
 
           // Detect monotone (low prosody score)

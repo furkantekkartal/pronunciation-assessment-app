@@ -151,7 +151,6 @@ function Speaking() {
             <div className="recognized-text-box">
               {results.words && results.words.map((wordObj, index) => (
                 <React.Fragment key={index}>
-                  {index > 0 && index % 10 === 0 && <span className="break-indicator">📄</span>}
                   <span 
                     className={`word ${
                       wordObj.errorType === 'Mispronunciation' || wordObj.accuracyScore < 60 ? 'word-mispronounced' : 
@@ -162,6 +161,7 @@ function Speaking() {
                   >
                     {wordObj.word}
                   </span>{' '}
+                  {wordObj.hasBreakAfter && <span className="pause-box">[ ]</span>}
                 </React.Fragment>
               ))}
             </div>
