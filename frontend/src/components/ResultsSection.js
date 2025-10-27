@@ -102,20 +102,17 @@ function ResultsSection({ results, audioUrl, onReset }) {
             <div className="score-metrics">
               <div className="metric">
                 <div className="metric-header">
-                  <span>Fluency</span>
+                  <span>📝 Content</span>
                   <span className="metric-score">
-                    ({Math.round(results.fluencyScore / 20)} / 5)
-                  </span>
-                  <span className="metric-percentage">
-                    {Math.round(results.fluencyScore * 0.9)}%
+                    {results.contentScore || 0} / 90
                   </span>
                 </div>
                 <div className="metric-bar">
                   <div
                     className="metric-fill"
                     style={{
-                      width: `${results.fluencyScore}%`,
-                      backgroundColor: '#4a90e2'
+                      width: `${(results.contentScore || 0) * 100 / 90}%`,
+                      backgroundColor: '#667eea'
                     }}
                   ></div>
                 </div>
@@ -123,20 +120,17 @@ function ResultsSection({ results, audioUrl, onReset }) {
 
               <div className="metric">
                 <div className="metric-header">
-                  <span>Pronunciation</span>
+                  <span>🗣️ Pronunciation</span>
                   <span className="metric-score">
-                    ({Math.round(results.accuracyScore / 20)} / 5)
-                  </span>
-                  <span className="metric-percentage">
-                    {Math.round(results.accuracyScore * 0.9)}%
+                    {results.pronunciationScore || 0} / 90
                   </span>
                 </div>
                 <div className="metric-bar">
                   <div
                     className="metric-fill"
                     style={{
-                      width: `${results.accuracyScore}%`,
-                      backgroundColor: '#4a90e2'
+                      width: `${(results.pronunciationScore || 0) * 100 / 90}%`,
+                      backgroundColor: '#667eea'
                     }}
                   ></div>
                 </div>
@@ -144,20 +138,17 @@ function ResultsSection({ results, audioUrl, onReset }) {
 
               <div className="metric">
                 <div className="metric-header">
-                  <span>Content</span>
+                  <span>⚡ Oral Fluency</span>
                   <span className="metric-score">
-                    ({Math.round(results.completenessScore / 20)} / 6)
-                  </span>
-                  <span className="metric-percentage">
-                    {Math.round(results.completenessScore * 0.9)}%
+                    {results.fluencyScore || 0} / 90
                   </span>
                 </div>
                 <div className="metric-bar">
                   <div
                     className="metric-fill"
                     style={{
-                      width: `${results.completenessScore}%`,
-                      backgroundColor: '#4a90e2'
+                      width: `${(results.fluencyScore || 0) * 100 / 90}%`,
+                      backgroundColor: '#667eea'
                     }}
                   ></div>
                 </div>
