@@ -38,25 +38,25 @@ function OCR() {
     setProgress(0);
 
     try {
-      const worker = await createWorker();
-
-      await worker.loadLanguage('eng');
-      await worker.initialize('eng');
-      
-      const { data: { text } } = await worker.recognize(imageUrl, {
+      const worker = await createWorker('eng', 1, {
         logger: (m) => {
           if (m.status === 'recognizing text') {
             setProgress(Math.round(m.progress * 100));
           }
-        }
+        },
+        workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
+        langPath: 'https://tessdata.projectnaptha.com/4.0.0',
+        corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',
       });
       
-      setExtractedText(text);
+      const { data: { text } } = await worker.recognize(imageUrl);
+      
+      setExtractedText(text || 'No text detected in image.');
       
       await worker.terminate();
     } catch (error) {
       console.error('OCR Error:', error);
-      setExtractedText('Error: Unable to extract text from image.');
+      setExtractedText('Error: Unable to extract text from image. Please try again.');
     } finally {
       setIsProcessing(false);
       setProgress(0);
