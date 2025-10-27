@@ -46,30 +46,6 @@ function ResultsSection({ results, audioUrl, onReset }) {
               ))}
             </div>
 
-            {/* Audio Player */}
-            {audioUrl && (
-              <div className="audio-player-container">
-                <audio controls src={audioUrl}>
-                  Your browser does not support the audio element.
-                </audio>
-              </div>
-            )}
-          </div>
-
-          {/* Reference Text */}
-          <div className="reference-section">
-            <h3>Result:</h3>
-            <div className="reference-text-box">
-              {results.words.map((word, index) => (
-                <span
-                  key={index}
-                  className={`word ${getWordClassName(word.errorType)}`}
-                >
-                  {word.word}{' '}
-                </span>
-              ))}
-            </div>
-            
             {/* Legend */}
             <div className="legend">
               <span className="legend-item">
@@ -82,6 +58,7 @@ function ResultsSection({ results, audioUrl, onReset }) {
                 <span className="legend-color wrong"></span> wrong
               </span>
             </div>
+
             {/* Audio Player */}
             {audioUrl && (
               <div className="audio-player-container">
