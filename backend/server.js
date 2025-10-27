@@ -46,37 +46,63 @@ app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
     // Set recognition language
     speechConfig.speechRecognitionLanguage = 'en-US';
 
+    // Enable pronunciation assessment without reference text
+    const pronunciationConfig = new sdk.PronunciationAssessmentConfig(
+      "",  // Empty reference text for free speaking
+      sdk.PronunciationAssessmentGradingSystem.HundredMark,
+      sdk.PronunciationAssessmentGranularity.Word,
+      false
+    );
+    pronunciationConfig.enableProsodyAssessment = true;
+
     // Read audio file as buffer
     const audioBuffer = fs.readFileSync(audioFilePath);
     
     // Create audio config from WAV file
     const audioConfig = sdk.AudioConfig.fromWavFileInput(audioBuffer);
 
-    // Create speech recognizer (no pronunciation assessment)
+    // Create speech recognizer with pronunciation assessment
     const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
+    pronunciationConfig.applyTo(recognizer);
 
     // Use continuous recognition to capture all speech
     let allTranscripts = [];
     let totalDuration = 0;
-    let totalConfidence = 0;
+    let totalAccuracy = 0;
+    let totalFluency = 0;
+    let totalProsody = 0;
     let recognitionCount = 0;
+    let allWords = [];
 
     recognizer.recognized = (s, e) => {
       if (e.result.reason === sdk.ResultReason.RecognizedSpeech && e.result.text) {
         allTranscripts.push(e.result.text);
         totalDuration += e.result.duration / 10000000;
         
-        // Get confidence
+        // Get pronunciation scores
         try {
+          const pronunciationResult = sdk.PronunciationAssessmentResult.fromResult(e.result);
+          totalAccuracy += pronunciationResult.accuracyScore || 0;
+          totalFluency += pronunciationResult.fluencyScore || 0;
+          totalProsody += pronunciationResult.prosodyScore || 0;
+          recognitionCount++;
+
+          // Get word details
           const detailedResult = JSON.parse(e.result.properties.getProperty(
             sdk.PropertyId.SpeechServiceResponse_JsonResult
           ));
-          if (detailedResult.NBest && detailedResult.NBest[0]) {
-            totalConfidence += detailedResult.NBest[0].Confidence * 100;
-            recognitionCount++;
+          if (detailedResult.NBest && detailedResult.NBest[0] && detailedResult.NBest[0].Words) {
+            detailedResult.NBest[0].Words.forEach(word => {
+              if (word.PronunciationAssessment) {
+                allWords.push({
+                  word: word.Word,
+                  accuracyScore: word.PronunciationAssessment.AccuracyScore || 0
+                });
+              }
+            });
           }
         } catch (err) {
-          // Ignore parsing errors
+          console.error('Error parsing pronunciation:', err);
         }
       }
     };
@@ -122,13 +148,22 @@ app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
 
     const wordCount = transcribedText.split(' ').filter(w => w.length > 0).length;
     const duration = Math.round(totalDuration);
-    const confidence = recognitionCount > 0 ? Math.round(totalConfidence / recognitionCount) : 0;
+    
+    // Calculate average scores
+    const accuracyScore = recognitionCount > 0 ? Math.round(totalAccuracy / recognitionCount) : 0;
+    const fluencyScore = recognitionCount > 0 ? Math.round(totalFluency / recognitionCount) : 0;
+    const prosodyScore = recognitionCount > 0 ? Math.round(totalProsody / recognitionCount) : 0;
+    const pronunciationScore = Math.round((accuracyScore + fluencyScore + prosodyScore) / 3);
 
     const response = {
       transcribedText: transcribedText,
       wordCount: wordCount,
       duration: duration,
-      confidence: confidence
+      pronunciationScore: pronunciationScore,
+      accuracyScore: accuracyScore,
+      fluencyScore: fluencyScore,
+      prosodyScore: prosodyScore,
+      words: allWords
     };
 
     res.json(response);

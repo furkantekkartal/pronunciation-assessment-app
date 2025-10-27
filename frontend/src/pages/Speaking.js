@@ -152,33 +152,69 @@ function Speaking() {
               {results.transcribedText}
             </div>
 
-            <div className="metrics-grid">
-              <div className="metric-card">
-                <div className="metric-icon">📈</div>
-                <div className="metric-label">Words Spoken</div>
-                <div className="metric-value">{results.wordCount}</div>
+            {/* Pronunciation Scores */}
+            <div className="scores-section">
+              <div className="score-card-large">
+                <h4>Pronunciation Score</h4>
+                <div className="score-circle">
+                  <div className="score-number">{results.pronunciationScore}</div>
+                </div>
               </div>
 
-              <div className="metric-card">
-                <div className="metric-icon">⏱️</div>
-                <div className="metric-label">Duration</div>
-                <div className="metric-value">{results.duration}s</div>
-              </div>
+              <div className="score-breakdown">
+                <div className="score-item">
+                  <div className="score-label">
+                    <span>Accuracy</span>
+                    <span className="score-value">{results.accuracyScore} / 100</span>
+                  </div>
+                  <div className="score-bar">
+                    <div 
+                      className="score-bar-fill"
+                      style={{ width: `${results.accuracyScore}%`, backgroundColor: '#4a90e2' }}
+                    ></div>
+                  </div>
+                </div>
 
-              <div className="metric-card">
-                <div className="metric-icon">🎯</div>
-                <div className="metric-label">Confidence</div>
-                <div className="metric-value">{results.confidence}%</div>
+                <div className="score-item">
+                  <div className="score-label">
+                    <span>Fluency</span>
+                    <span className="score-value">{results.fluencyScore} / 100</span>
+                  </div>
+                  <div className="score-bar">
+                    <div 
+                      className="score-bar-fill"
+                      style={{ width: `${results.fluencyScore}%`, backgroundColor: '#4a90e2' }}
+                    ></div>
+                  </div>
+                </div>
+
+                <div className="score-item">
+                  <div className="score-label">
+                    <span>Prosody</span>
+                    <span className="score-value">{results.prosodyScore} / 100</span>
+                  </div>
+                  <div className="score-bar">
+                    <div 
+                      className="score-bar-fill"
+                      style={{ width: `${results.prosodyScore}%`, backgroundColor: '#4a90e2' }}
+                    ></div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="feedback-section">
-              <h4>💡 Tips:</h4>
-              <ul>
-                <li>Speak clearly and at a natural pace</li>
-                <li>Try to speak for at least 10-15 seconds</li>
-                <li>Practice regularly to improve fluency</li>
-              </ul>
+            {/* Quick Stats */}
+            <div className="stats-row">
+              <div className="stat-item">
+                <span className="stat-icon">📈</span>
+                <span className="stat-label">Words:</span>
+                <span className="stat-value">{results.wordCount}</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-icon">⏱️</span>
+                <span className="stat-label">Duration:</span>
+                <span className="stat-value">{results.duration}s</span>
+              </div>
             </div>
           </div>
         )}
