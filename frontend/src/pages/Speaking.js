@@ -147,21 +147,21 @@ function Speaking() {
 
         {results && (
           <div className="results-area">
-            <h3>What You Said:</h3>
-            <div className="transcribed-text-styled">
+            <h3>Your Answer: <span className="ai-label">(AI Detection)</span></h3>
+            <div className="recognized-text-box">
               {results.words && results.words.map((wordObj, index) => (
                 <React.Fragment key={index}>
-                  {index > 0 && index % 8 === 0 && <span className="word-break">📄</span>}
+                  {index > 0 && index % 10 === 0 && <span className="break-indicator">📄</span>}
                   <span 
-                    className={`word-box ${
-                      wordObj.accuracyScore >= 80 ? 'word-good' : 
-                      wordObj.accuracyScore >= 60 ? 'word-warning' : 
-                      'word-error'
+                    className={`word ${
+                      wordObj.errorType === 'Mispronunciation' || wordObj.accuracyScore < 60 ? 'word-mispronounced' : 
+                      wordObj.accuracyScore >= 80 ? 'word-correct' : 
+                      'word-warning'
                     }`}
                     title={`Score: ${Math.round(wordObj.accuracyScore)}`}
                   >
                     {wordObj.word}
-                  </span>
+                  </span>{' '}
                 </React.Fragment>
               ))}
             </div>
