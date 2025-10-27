@@ -38,18 +38,19 @@ function OCR() {
     setProgress(0);
 
     try {
-      const worker = await createWorker({
+      const worker = await createWorker();
+
+      await worker.loadLanguage('eng');
+      await worker.initialize('eng');
+      
+      const { data: { text } } = await worker.recognize(imageUrl, {
         logger: (m) => {
           if (m.status === 'recognizing text') {
             setProgress(Math.round(m.progress * 100));
           }
         }
       });
-
-      await worker.loadLanguage('eng');
-      await worker.initialize('eng');
       
-      const { data: { text } } = await worker.recognize(imageUrl);
       setExtractedText(text);
       
       await worker.terminate();
