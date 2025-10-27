@@ -2,10 +2,12 @@ import React, { useState, useRef } from 'react';
 import './App.css';
 import RecordingSection from './components/RecordingSection';
 import ResultsSection from './components/ResultsSection';
+import OCR from './pages/OCR';
 import axios from 'axios';
 import { AudioRecorder } from './utils/audioRecorder';
 
 function App() {
+  const [currentPage, setCurrentPage] = useState('pronunciation');
   const [referenceText, setReferenceText] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -91,11 +93,30 @@ function App() {
     <div className="App">
       <div className="container">
         <header className="header">
-          <h1>🎤 Pronunciation Assessment</h1>
-          <p>Improve your speaking skills with AI-powered feedback</p>
+          <h1>🎤 AI Learning Tools</h1>
+          <p>Pronunciation assessment & Image to text</p>
+          <div className="nav-tabs">
+            <button
+              className={`nav-tab ${currentPage === 'pronunciation' ? 'active' : ''}`}
+              onClick={() => setCurrentPage('pronunciation')}
+            >
+              🎤 Pronunciation
+            </button>
+            <button
+              className={`nav-tab ${currentPage === 'ocr' ? 'active' : ''}`}
+              onClick={() => setCurrentPage('ocr')}
+            >
+              📸 Image to Text
+            </button>
+          </div>
         </header>
 
         <div className="main-content">
+          {currentPage === 'ocr' ? (
+            <OCR />
+          ) : (
+            <>
+          
           {!results ? (
             <>
               <div className="input-section">
@@ -150,10 +171,12 @@ function App() {
               onReset={resetAssessment}
             />
           )}
+            </>
+          )}
         </div>
 
         <footer className="footer">
-          <p>Powered by Azure Speech Service</p>
+          <p>Powered by Azure AI & Tesseract.js</p>
         </footer>
       </div>
     </div>

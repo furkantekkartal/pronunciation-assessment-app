@@ -1,6 +1,6 @@
-# 🎤 Pronunciation Assessment App
+# 🎤 AI Learning Tools
 
-Check your English pronunciation with AI.
+Check your English pronunciation with AI + Extract text from images.
 
 ## Quick Setup
 
@@ -53,12 +53,22 @@ npm start
 App opens at: http://localhost:3000
 
 ## How to Use
-1. Enter or select text
-2. Click "Start Recording" 🎤
-3. Speak the text
-4. Click "Stop Recording"
-5. Click "Assess Pronunciation"
-6. View your results!
+
+### Pronunciation Assessment
+1. Click "🎤 Pronunciation" tab
+2. Enter or select text
+3. Click "Start Recording" 🎤
+4. Speak the text
+5. Click "Stop Recording"
+6. Click "Assess Pronunciation"
+7. View your results!
+
+### Image to Text (OCR)
+1. Click "📸 Image to Text" tab
+2. **Paste screenshot**: Press Ctrl+V (or Cmd+V on Mac)
+3. **Or upload image**: Click "Upload Image" button
+4. Wait for text extraction
+5. Copy extracted text to clipboard
 
 ## Troubleshooting
 
