@@ -305,6 +305,76 @@
   transition: width 0.5s ease;
 }
 
+/* Errors Section */
+.errors-section {
+  margin: 30px 0;
+  padding: 25px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.errors-section h4 {
+  color: #333;
+  margin: 0 0 20px 0;
+  font-size: 1.2em;
+}
+
+.error-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+}
+
+.error-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 10px;
+  transition: all 0.3s;
+}
+
+.error-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.error-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.2em;
+  color: white;
+}
+
+.error-badge.yellow {
+  background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+}
+
+.error-badge.blue {
+  background: linear-gradient(135deg, #42a5f5 0%, #1976d2 100%);
+}
+
+.error-badge.gray {
+  background: linear-gradient(135deg, #90a4ae 0%, #607d8b 100%);
+}
+
+.error-badge.purple {
+  background: linear-gradient(135deg, #ba68c8 0%, #7b1fa2 100%);
+}
+
+.error-label {
+  color: #666;
+  font-size: 0.95em;
+  font-weight: 500;
+}
+
 /* Quick Stats */
 .stats-row {
   display: flex;

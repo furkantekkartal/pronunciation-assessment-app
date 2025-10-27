@@ -203,6 +203,31 @@ function Speaking() {
               </div>
             </div>
 
+            {/* Error Summary */}
+            {results.errors && (
+              <div className="errors-section">
+                <h4>Errors</h4>
+                <div className="error-grid">
+                  <div className="error-item">
+                    <div className="error-badge yellow">{results.errors.mispronunciations}</div>
+                    <span className="error-label">Mispronunciations</span>
+                  </div>
+                  <div className="error-item">
+                    <div className="error-badge blue">{results.errors.unexpectedBreaks}</div>
+                    <span className="error-label">Unexpected break</span>
+                  </div>
+                  <div className="error-item">
+                    <div className="error-badge gray">{results.errors.missingBreaks}</div>
+                    <span className="error-label">Missing break</span>
+                  </div>
+                  <div className="error-item">
+                    <div className="error-badge purple">{results.errors.monotone}</div>
+                    <span className="error-label">Monotone</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Quick Stats */}
             <div className="stats-row">
               <div className="stat-item">

@@ -73,6 +73,12 @@ app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
     let totalProsody = 0;
     let recognitionCount = 0;
     let allWords = [];
+    let errorCounts = {
+      mispronunciations: 0,
+      unexpectedBreaks: 0,
+      missingBreaks: 0,
+      monotone: 0
+    };
 
     recognizer.recognized = (s, e) => {
       if (e.result.reason === sdk.ResultReason.RecognizedSpeech && e.result.text) {
@@ -87,20 +93,40 @@ app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
           totalProsody += pronunciationResult.prosodyScore || 0;
           recognitionCount++;
 
-          // Get word details
+          // Get word details and count errors
           const detailedResult = JSON.parse(e.result.properties.getProperty(
             sdk.PropertyId.SpeechServiceResponse_JsonResult
           ));
           if (detailedResult.NBest && detailedResult.NBest[0] && detailedResult.NBest[0].Words) {
             detailedResult.NBest[0].Words.forEach(word => {
               if (word.PronunciationAssessment) {
+                const accuracyScore = word.PronunciationAssessment.AccuracyScore || 0;
+                const errorType = word.PronunciationAssessment.ErrorType || 'None';
+                
                 allWords.push({
                   word: word.Word,
-                  accuracyScore: word.PronunciationAssessment.AccuracyScore || 0
+                  accuracyScore: accuracyScore,
+                  errorType: errorType
                 });
+
+                // Count error types
+                if (errorType === 'Mispronunciation' || accuracyScore < 60) {
+                  errorCounts.mispronunciations++;
+                }
               }
             });
           }
+
+          // Detect monotone (low prosody score)
+          if ((pronunciationResult.prosodyScore || 0) < 60) {
+            errorCounts.monotone++;
+          }
+
+          // Detect breaks based on fluency issues
+          if ((pronunciationResult.fluencyScore || 0) < 70) {
+            errorCounts.unexpectedBreaks++;
+          }
+
         } catch (err) {
           console.error('Error parsing pronunciation:', err);
         }
@@ -163,7 +189,8 @@ app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
       accuracyScore: accuracyScore,
       fluencyScore: fluencyScore,
       prosodyScore: prosodyScore,
-      words: allWords
+      words: allWords,
+      errors: errorCounts
     };
 
     res.json(response);
