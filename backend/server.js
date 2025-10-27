@@ -55,12 +55,53 @@ app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
     // Create speech recognizer (no pronunciation assessment)
     const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
 
-    // Perform recognition
-    const result = await new Promise((resolve, reject) => {
-      recognizer.recognizeOnceAsync(
-        (result) => {
-          recognizer.close();
-          resolve(result);
+    // Use continuous recognition to capture all speech
+    let allTranscripts = [];
+    let totalDuration = 0;
+    let totalConfidence = 0;
+    let recognitionCount = 0;
+
+    recognizer.recognized = (s, e) => {
+      if (e.result.reason === sdk.ResultReason.RecognizedSpeech && e.result.text) {
+        allTranscripts.push(e.result.text);
+        totalDuration += e.result.duration / 10000000;
+        
+        // Get confidence
+        try {
+          const detailedResult = JSON.parse(e.result.properties.getProperty(
+            sdk.PropertyId.SpeechServiceResponse_JsonResult
+          ));
+          if (detailedResult.NBest && detailedResult.NBest[0]) {
+            totalConfidence += detailedResult.NBest[0].Confidence * 100;
+            recognitionCount++;
+          }
+        } catch (err) {
+          // Ignore parsing errors
+        }
+      }
+    };
+
+    // Perform continuous recognition
+    await new Promise((resolve, reject) => {
+      recognizer.sessionStopped = (s, e) => {
+        recognizer.stopContinuousRecognitionAsync();
+        recognizer.close();
+        resolve();
+      };
+
+      recognizer.canceled = (s, e) => {
+        recognizer.stopContinuousRecognitionAsync();
+        recognizer.close();
+        if (e.reason === sdk.CancellationReason.Error) {
+          reject(new Error(e.errorDetails));
+        } else {
+          resolve();
+        }
+      };
+
+      recognizer.startContinuousRecognitionAsync(
+        () => {
+          // Recognition started successfully
         },
         (error) => {
           recognizer.close();
@@ -69,44 +110,28 @@ app.post('/api/analyze-speaking', upload.single('audio'), async (req, res) => {
       );
     });
 
-    // Check if recognition was successful
-    if (result.reason === sdk.ResultReason.RecognizedSpeech) {
-      const transcribedText = result.text;
-      const wordCount = transcribedText.split(' ').filter(w => w.length > 0).length;
-      const duration = Math.round(result.duration / 10000000); // Convert to seconds
-      
-      // Get confidence score (0-100)
-      let confidence = 0;
-      try {
-        const detailedResult = JSON.parse(result.properties.getProperty(
-          sdk.PropertyId.SpeechServiceResponse_JsonResult
-        ));
-        if (detailedResult.NBest && detailedResult.NBest[0]) {
-          confidence = Math.round(detailedResult.NBest[0].Confidence * 100);
-        }
-      } catch (e) {
-        confidence = 85; // Default confidence if parsing fails
-      }
-
-      const response = {
-        transcribedText: transcribedText,
-        wordCount: wordCount,
-        duration: duration,
-        confidence: confidence
-      };
-
-      res.json(response);
-    } else if (result.reason === sdk.ResultReason.NoMatch) {
-      res.status(400).json({
+    // Combine all transcripts
+    const transcribedText = allTranscripts.join(' ');
+    
+    if (transcribedText.length === 0) {
+      return res.status(400).json({
         error: 'No speech could be recognized',
-        details: result.errorDetails
-      });
-    } else {
-      res.status(500).json({
-        error: 'Speech recognition failed',
-        details: result.errorDetails
+        details: 'Please speak clearly and try again'
       });
     }
+
+    const wordCount = transcribedText.split(' ').filter(w => w.length > 0).length;
+    const duration = Math.round(totalDuration);
+    const confidence = recognitionCount > 0 ? Math.round(totalConfidence / recognitionCount) : 0;
+
+    const response = {
+      transcribedText: transcribedText,
+      wordCount: wordCount,
+      duration: duration,
+      confidence: confidence
+    };
+
+    res.json(response);
   } catch (error) {
     console.error('Error during speech analysis:', error);
     res.status(500).json({
