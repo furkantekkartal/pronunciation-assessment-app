@@ -73,11 +73,6 @@ function ResultsSection({ results, audioUrl, onReset }) {
         {/* Right side - AI Score */}
         <div className="results-right">
           {/* PTE Overall Score */}
-          <div className="pte-overall-score-card">
-            <div className="pte-score-label">PTE Speaking Score</div>
-            <div className="pte-score-value">{results.pteScore || 0}</div>
-            <div className="pte-score-range">out of 90</div>
-          </div>
 
           <div className="ai-score-card">
             <div className="score-header">
